@@ -10,6 +10,7 @@ Browserhelfer für den Redaktionsalltag mit Tampermonkey.
 | Nature: Artikel-Dashboard | Artikeltext, Übersetzungsquelle und Literaturangaben kopieren | [Installieren](https://raw.githubusercontent.com/ThisIsBert/Spektrum-Userscripts/main/nature-artikel-dashboard.user.js) |
 | Autorenansicht exportieren | CMS-Artikelvorschau als kommentierbare HTML-Datei speichern, optional Bilder einbetten und als PDF drucken | [Installieren](https://raw.githubusercontent.com/ThisIsBert/Spektrum-Userscripts/main/spektrum-autorenansicht.user.js) |
 | Bilder-Batch | Mehrere Bildeinträge über einen separaten Eingabetab im CMS anlegen | [Installieren](https://raw.githubusercontent.com/ThisIsBert/Spektrum-Userscripts/main/spektrum-bilder-batch.user.js) |
+| Datawrapper: Farbassistent | Farbkreis, Farbharmonien, Kontrastprüfung und kopierbare Hex-Codes | [Installieren](https://raw.githubusercontent.com/ThisIsBert/Spektrum-Userscripts/main/datawrapper-farbassistent.user.js) |
 
 ## Installation
 
