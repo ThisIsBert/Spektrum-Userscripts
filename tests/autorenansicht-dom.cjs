@@ -48,7 +48,8 @@ function open(html) {
   }
   if(embedImages) article.appendChild(embeds);
  }
- const html=w.api.buildExportHtml({article,title:'Testartikel',logo:'Spektrum',originalCss:'',embeddedFontCss:'',embedImages:true});
+ const html=w.api.buildExportHtml({article,title:'Testartikel',logo:'Spektrum',originalCss:'',embeddedFontCss:'',embedImages:true,withComments:true});
+ const pdfOnlyHtml=w.api.buildExportHtml({article,title:'Testartikel',logo:'Spektrum',originalCss:'',embeddedFontCss:'',embedImages:true,withComments:false});
  env.window.close();env=open(html);
  let doc=()=>env.window.document;
  const click=s=>doc().querySelector(s).click();
@@ -138,7 +139,34 @@ function open(html) {
  click('#sdw-review-pdf');assert.equal(env.window.printCalled,true);
  assert.match(doc().querySelector('meta[http-equiv="Content-Security-Policy"]').content,/default-src 'none'/);
  assert.match(doc().querySelector('meta[http-equiv="Content-Security-Policy"]').content,/frame-src https:\/\/datawrapper.dwcdn.net https:\/\/charts.datawrapper.de;/);
- assert.match(doc().querySelector('style').textContent,/\.sdw-author-gallery__slide\[hidden\] \{display:block!important;\}/);
+ // Both export modes share the print stylesheet and gallery lifecycle.
+ function checkPrintMode(win) {
+  const d=win.document, article=d.querySelector('#main article.content');
+  const gallery=article.querySelector('.sdw-author-gallery'), parent=gallery.parentNode, next=gallery.nextSibling;
+  const slide=gallery.querySelector('.sdw-author-gallery__slide[hidden]');
+  const css=d.querySelector('style').textContent;
+  assert.match(css,/\.sdw-author-gallery__slide\[hidden\]\s*\{\s*display: block !important;/);
+  assert.match(css,/\.sdw-offline-note\s*\{\s*display: none !important;/);
+  for(let i=0;i<2;i++){
+   win.dispatchEvent(new win.Event('beforeprint'));
+   win.dispatchEvent(new win.Event('beforeprint'));
+   assert.equal(article.lastElementChild.className,'sdw-print-galleries');
+   assert.equal(article.lastElementChild.querySelector('.sdw-author-gallery'),gallery);
+   assert.equal(article.querySelectorAll('.sdw-author-gallery').length,1);
+   assert(slide.hidden);
+   win.dispatchEvent(new win.Event('afterprint'));
+   assert.equal(gallery.parentNode,parent);
+   assert.equal(gallery.nextSibling,next);
+   assert.equal(article.querySelector('.sdw-print-galleries'),null);
+  }
+ }
+ checkPrintMode(env.window);
+ const pdfEnv=open(pdfOnlyHtml);
+ assert.equal(pdfEnv.window.document.querySelector('#sdw-review'),null);
+ checkPrintMode(pdfEnv.window);
+ pdfEnv.window.document.getElementById('sdw-export-pdf').click();
+ assert.equal(pdfEnv.window.printCalled,true);
+ pdfEnv.window.close();
  // Shift all positions and reconstruct from quoted text/context.
  const state=JSON.parse(doc().querySelector('#sdw-review-data').textContent);
  const second=state.comments[2];second.anchor.start+=100;second.anchor.end+=100;
