@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Spektrum CMS – Autorenansicht exportieren
 // @namespace    https://www.spektrum.de/
-// @version      0.3.10
+// @version      0.3.11
 // @description  Exportiert Artikel mit eingebetteten Bildern, optionaler Kommentarfunktion und PDF-Druckansicht.
 // @match        https://www.spektrum.de/sixcms/detail.php*
 // @match        https://www.spektrum.de/sixcms/admin/content*
@@ -17,7 +17,7 @@
 (function () {
     'use strict';
 
-    const VERSION = '0.3.10';
+    const VERSION = '0.3.11';
 
     const FONT_BASE =
         'https://static.spektrum.de/js_css/assets/fonts/custom/';
@@ -2551,13 +2551,35 @@ iframe {
             none !important;
     }
 
-    .sdw-author-gallery__slide {
+    /* Hide export-only online fallback notices, not the actual charts. */
+    .sdw-offline-note {
+        display: none !important;
+    }
 
-        display:
-            block !important;
+    .sdw-author-gallery__viewport,
+    .sdw-author-gallery__slides {
+        display: block !important;
+        overflow: visible !important;
+        height: auto !important;
+    }
 
-        page-break-inside:
-            avoid;
+    .sdw-author-gallery__slide,
+    .sdw-author-gallery__slide[hidden] {
+        display: block !important;
+        height: auto !important;
+        margin-bottom: 1.5rem;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    .sdw-author-gallery__slide img {
+        max-height: 210mm;
+        max-width: 100%;
+        object-fit: contain;
+    }
+
+    .sdw-print-galleries h2 {
+        break-after: avoid;
     }
 }
 
@@ -2587,6 +2609,7 @@ ${withComments ? reviewMarkup() : pdfOnlyMarkup()}
 
 ${withComments ? reviewPanel() : ''}
 ${withComments ? `<script>(${reviewRuntime.toString()})();<\/script>` : `<script>(${pdfOnlyRuntime.toString()})();<\/script>`}
+<script>(${printGalleryRuntime.toString()})();<\/script>
 
 <script>
 
@@ -2863,6 +2886,47 @@ ${withComments ? `<script>(${reviewRuntime.toString()})();<\/script>` : `<script
                 }
             }
         }
+    }
+
+    // Move existing galleries only during printing, retaining captions,
+    // comment marks and slide state without duplicating embedded images.
+    // Serialized into both export modes; must remain self-contained.
+    function printGalleryRuntime() {
+        'use strict';
+        var article = document.querySelector('#main article.content');
+        if (!article) return;
+        var appendix = null;
+        var moved = [];
+
+        function prepare() {
+            if (appendix) return;
+            var galleries = Array.from(article.querySelectorAll('.sdw-author-gallery'));
+            if (!galleries.length) return;
+            appendix = document.createElement('section');
+            appendix.className = 'sdw-print-galleries';
+            var heading = document.createElement('h2');
+            heading.textContent = galleries.length === 1 ? 'Bildergalerie' : 'Bildergalerien';
+            appendix.appendChild(heading);
+            galleries.forEach(function (gallery) {
+                var placeholder = document.createComment('sdw-gallery-print-position');
+                gallery.parentNode.insertBefore(placeholder, gallery);
+                moved.push({gallery: gallery, placeholder: placeholder});
+                appendix.appendChild(gallery);
+            });
+            article.appendChild(appendix);
+        }
+
+        function restore() {
+            moved.forEach(function (item) {
+                item.placeholder.replaceWith(item.gallery);
+            });
+            moved = [];
+            if (appendix) appendix.remove();
+            appendix = null;
+        }
+
+        window.addEventListener('beforeprint', prepare);
+        window.addEventListener('afterprint', restore);
     }
 
     // This function is serialized into the export; it must remain self-contained.
@@ -3205,7 +3269,6 @@ ${withComments ? `<script>(${reviewRuntime.toString()})();<\/script>` : `<script
 @media print {
 #sdw-export-pdf-toolbar {display:none!important;}
 #main article.content {width:100%!important;max-width:none!important;color:#222!important;}
-.sdw-author-gallery__viewport {overflow:visible!important;}
 }
 `;
     }
@@ -3245,8 +3308,6 @@ body.article {padding-right:0!important;}
 #sdw-review blockquote {max-height:none;overflow:visible;}
 .sdw-review-card {break-inside:auto;border:1px solid #aaa;}
 #main article.content {width:100%!important;max-width:none!important;color:#222!important;}
-.sdw-author-gallery__slide[hidden] {display:block!important;}
-.sdw-author-gallery__viewport {overflow:visible!important;}
 mark[data-sdw-comments] {text-decoration:underline;text-decoration-style:dotted;background:#fff2c9!important;print-color-adjust:exact;}
 @page {margin:15mm;}
 }`;
