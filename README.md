@@ -11,6 +11,7 @@ Browserhelfer für den Redaktionsalltag mit Tampermonkey.
 | Autorenansicht exportieren | CMS-Artikelvorschau als kommentierbare HTML-Datei speichern, optional Bilder einbetten und als PDF drucken | [Installieren](https://raw.githubusercontent.com/ThisIsBert/Spektrum-Userscripts/main/spektrum-autorenansicht.user.js) |
 | Bilder-Batch | Mehrere Bildeinträge über einen separaten Eingabetab im CMS anlegen | [Installieren](https://raw.githubusercontent.com/ThisIsBert/Spektrum-Userscripts/main/spektrum-bilder-batch.user.js) |
 | Datawrapper: Farbassistent | Farbkreis, Farbharmonien, Kontrastprüfung und kopierbare Hex-Codes | [Installieren](https://raw.githubusercontent.com/ThisIsBert/Spektrum-Userscripts/main/datawrapper-farbassistent.user.js) |
+| Eddi-Kontrast | Besser lesbare Korrekturmarkierungen im CMS: dunkles Ocker mit weißer Schrift, ohne Bedienelemente | [Installieren](https://raw.githubusercontent.com/ThisIsBert/Spektrum-Userscripts/main/spektrum-eddi-kontrast.user.js) |
 
 ## Installation
 
