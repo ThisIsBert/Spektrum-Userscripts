@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Fünf kleine Browserwerkzeuge für den Spektrum-Redaktionsalltag. Mit Direktinstallation für Tampermonkey und automatischen Updates über GitHub.">
+  <meta name="description" content="Sechs kleine Browserwerkzeuge für den Spektrum-Redaktionsalltag. Mit Direktinstallation für Tampermonkey und automatischen Updates über GitHub.">
   <title>Spektrum Userscripts · Werkzeuge für die Redaktion</title>
   <style>
     :root { color-scheme: light; --paper:#f5f3ed; --ink:#193c3b; --muted:#526461; --line:#d3dbd3; --accent:#166651; }
@@ -58,7 +58,7 @@
     <section class="hero" aria-labelledby="titel">
       <p class="eyebrow">Werkzeugkasten für die Redaktion</p>
       <h1>Diverse Userscripts<br>Installation und Update</h1>
-      <p>Fünf kleine Browserhelfer für Bildnachweise, Recherche, CMS und Datenvisualisierung. Einmal mit Tampermonkey installieren und dann auf der jeweiligen Seite verwenden.</p>
+      <p>Sechs kleine Browserhelfer für Bildnachweise, Recherche, CMS und Datenvisualisierung. Einmal mit Tampermonkey installieren und dann auf der jeweiligen Seite verwenden.</p>
     </section>
     <section aria-labelledby="skripte">
       <div class="section-heading"><h2 id="skripte">Die Skripte</h2><span>Einzeln installierbar · Updates über GitHub</span></div>
@@ -98,6 +98,13 @@
           <p class="usage">In Datawrapper unten rechts »Farbassistent« öffnen, Basisfarbe und Farbharmonie wählen und den gewünschten Hex-Code ins Farbfeld einfügen. Das Fenster lässt sich verschieben und einklappen.</p>
           <div class="actions"><a class="install" aria-label="Datawrapper Farbassistent installieren" href="https://raw.githubusercontent.com/ThisIsBert/Spektrum-Userscripts/main/datawrapper-farbassistent.user.js">Skript installieren ↗</a><a href="https://github.com/ThisIsBert/Spektrum-Userscripts/blob/main/datawrapper-farbassistent.user.js">Quellcode</a></div>
         </article>
+        <article class="card">
+          <p class="where">Spektrum · SixCMS-Texteditor</p>
+          <h3>Eddi-Kontrast</h3>
+          <p>Macht die Korrekturmarkierungen von Eddi mit dunkelockerfarbenem Hintergrund und weißer Schrift besser lesbar, insbesondere im Dark Mode.</p>
+          <p class="usage">Installieren und das CMS neu laden. Wirkt automatisch in beiden Farbmodi, ohne zusätzliche Bedienelemente.</p>
+          <div class="actions"><a class="install" aria-label="Eddi-Kontrast installieren" href="https://raw.githubusercontent.com/ThisIsBert/Spektrum-Userscripts/main/spektrum-eddi-kontrast.user.js">Skript installieren ↗</a><a href="https://github.com/ThisIsBert/Spektrum-Userscripts/blob/main/spektrum-eddi-kontrast.user.js">Quellcode</a></div>
+        </article>
       </div>
     </section>
     <section id="installation" class="guide" aria-labelledby="install-titel">
@@ -106,7 +113,7 @@
       <ol>
         <li><strong>Tampermonkey hinzufügen.</strong> Auf <a href="https://www.tampermonkey.net/">tampermonkey.net</a> die Erweiterung für den eigenen Browser auswählen und installieren. Es gibt Versionen unter anderem für Firefox, Chrome und Edge.</li>
         <li><strong>Das gewünschte Skript installieren.</strong> Oben auf »Skript installieren« klicken. Tampermonkey zeigt den Namen, den Code und die angeforderten Berechtigungen. Mit »Installieren« bestätigen. Ein GitHub-Konto ist dafür nicht nötig.</li>
-        <li><strong>Die Zielseite neu laden.</strong> Die betreffende Bildagentur-, Nature-, CMS- oder Datawrapper-Seite öffnen beziehungsweise neu laden. Das Skript ergänzt dort seine Schaltflächen. Weitere Skripte lassen sich unabhängig davon hinzufügen.</li>
+        <li><strong>Die Zielseite neu laden.</strong> Die betreffende Bildagentur-, Nature-, CMS- oder Datawrapper-Seite öffnen beziehungsweise neu laden. Das Skript wird dort automatisch aktiv. Weitere Skripte lassen sich unabhängig davon hinzufügen.</li>
       </ol>
     </section>
     <section class="help" aria-label="Updates und Hilfe">
