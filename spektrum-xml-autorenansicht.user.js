@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Spektrum CMS – XML-Profil Autorenansicht
 // @namespace    https://www.spektrum.de/
-// @version      0.1.0
+// @version      0.1.1
 // @description  Stellt die XML-Exportmaske für lokale Autorenansichten ein. Startet keinen Export.
 // @match        https://www.spektrum.de/sixcms/admin/impexp/export/index.php*
 // @grant        none
@@ -15,6 +15,8 @@
     // Text- und Systemfelder brauchen keine Ebenen.
     const fields = new Map([
         ['id', 0], ['gsid', 0], ['container', 0],
+        // Bei verlinkten Datensätzen auch deren freien Felder ausgeben.
+        ['freefields', 0],
         ['title', 0], ['dachzeile', 0], ['untertitel', 0],
         ['vorspann', 0], ['text', 0], ['online_date', 0],
         ['r_mitarbeiter', 1], ['l_translator', 1],
@@ -29,7 +31,7 @@
     ]);
 
     // Mindestanforderungen: Profil nicht auf fremde Container anwenden.
-    const required = ['id', 'gsid', 'container', 'title', 'dachzeile',
+    const required = ['id', 'gsid', 'container', 'freefields', 'title', 'dachzeile',
         'vorspann', 'text', 'r_mitarbeiter', 'r_sdwv_bild'];
 
     const settings = new Map([
@@ -58,7 +60,9 @@
             // Die dritte Spalte enthält laut Exportformular den Feldnamen.
             const fieldName = row.cells[2]?.textContent.trim();
             const match = checkbox.value.match(/:name=([^:]+):subname=/);
-            const name = fieldName || match?.[1];
+            const label = row.cells[1]?.textContent.replace(/\s+/g, ' ').trim() || '';
+            const linkedFields = /^alle (?:verlinkten |verknüpften )?freien felder$/i.test(label);
+            const name = linkedFields ? 'freefields' : (fieldName || match?.[1]);
             if (!name) return [];
             const level = Array.from(row.querySelectorAll('input'))
                 .find(input => input.name.startsWith('input[targets][level]'));
