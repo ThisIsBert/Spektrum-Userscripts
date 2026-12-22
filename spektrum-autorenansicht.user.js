@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Spektrum CMS – Autorenansicht exportieren
 // @namespace    https://www.spektrum.de/
-// @version      0.3.11
+// @version      0.3.12
 // @description  Exportiert Artikel mit eingebetteten Bildern, optionaler Kommentarfunktion und PDF-Druckansicht.
 // @match        https://www.spektrum.de/sixcms/detail.php*
 // @match        https://www.spektrum.de/sixcms/admin/content*
@@ -17,7 +17,7 @@
 (function () {
     'use strict';
 
-    const VERSION = '0.3.11';
+    const VERSION = '0.3.12';
 
     const FONT_BASE =
         'https://static.spektrum.de/js_css/assets/fonts/custom/';
@@ -2608,7 +2608,7 @@ ${withComments ? reviewMarkup() : pdfOnlyMarkup()}
 
 
 ${withComments ? reviewPanel() : ''}
-${withComments ? `<script>(${reviewRuntime.toString()})();<\/script>` : `<script>(${pdfOnlyRuntime.toString()})();<\/script>`}
+${withComments ? `<script>(${reviewRuntime.toString()})(${JSON.stringify(makeFilename(title, true))});<\/script>` : `<script>(${pdfOnlyRuntime.toString()})();<\/script>`}
 <script>(${printGalleryRuntime.toString()})();<\/script>
 
 <script>
@@ -2930,7 +2930,7 @@ ${withComments ? `<script>(${reviewRuntime.toString()})();<\/script>` : `<script
     }
 
     // This function is serialized into the export; it must remain self-contained.
-    function reviewRuntime() {
+    function reviewRuntime(commentedFilename) {
         'use strict';
         var article = document.querySelector('#main article.content');
         var panel = document.getElementById('sdw-review');
@@ -3207,7 +3207,7 @@ ${withComments ? `<script>(${reviewRuntime.toString()})();<\/script>` : `<script
             clone.querySelector('#sdw-review-status').textContent = '';
             var url = URL.createObjectURL(new Blob(['<!doctype html>\n' + clone.outerHTML], {type: 'text/html;charset=utf-8'}));
             var link = el('a'); link.href = url;
-            link.download = (document.title.replace(/[^\p{L}\p{N} _-]/gu, '').slice(0, 100) || 'Artikel') + '_kommentiert.html';
+            link.download = commentedFilename;
             document.body.appendChild(link); link.click(); link.remove();
             setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
             dirty = false;
@@ -3371,7 +3371,7 @@ mark[data-sdw-comments] {text-decoration:underline;text-decoration-style:dotted;
     // DATEINAME
     // ============================================================
 
-    function makeFilename(title) {
+    function makeFilename(title, commented = false) {
 
         const safe =
             title
@@ -3398,7 +3398,7 @@ mark[data-sdw-comments] {text-decoration:underline;text-decoration-style:dotted;
             safe ||
             'Artikel'
         ) +
-        '_Autorenansicht.html';
+        (commented ? '_Autorenansicht_kommentiert.html' : '_Autorenansicht.html');
     }
 
 
