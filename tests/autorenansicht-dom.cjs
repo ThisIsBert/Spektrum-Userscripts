@@ -3,13 +3,13 @@
 const {JSDOM,VirtualConsole}=require('jsdom');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const source=fs.readFileSync(path.join(__dirname,'../spektrum-autorenansicht.user.js'),'utf8');
-let errors=[],captured;
+let errors=[],captured,capturedFilename;
 function open(html) {
  const console=new VirtualConsole();console.on('jsdomError',e=>errors.push(e.message));
  return new JSDOM(html,{url:'file:///test/article.html',runScripts:'dangerously',virtualConsole:console,beforeParse(w){
   w.HTMLElement.prototype.scrollIntoView=function(){};
   w.Range.prototype.getClientRects=function(){return [{left:10,right:100,top:80,bottom:100,width:90,height:20}]};
-  w.HTMLAnchorElement.prototype.click=function(){};
+  w.HTMLAnchorElement.prototype.click=function(){capturedFilename=this.download;};
   w.URL.createObjectURL=b=>{captured=b;return 'blob:test'};w.URL.revokeObjectURL=()=>{};
   w.print=()=>{w.printCalled=true};
   w.confirm=()=>true;
@@ -17,7 +17,7 @@ function open(html) {
 }
 (async()=>{
  let env=open('<html><body></body></html>');
- env.window.eval(source.replace("    if (!document.querySelector('#main article.content'))", "    window.api={buildExportHtml,preparePortableContent,portableCss,convertGalleries};\n    if (!document.querySelector('#main article.content'))"));
+ env.window.eval(source.replace("    if (!document.querySelector('#main article.content'))", "    window.api={buildExportHtml,preparePortableContent,portableCss,convertGalleries,makeFilename};\n    if (!document.querySelector('#main article.content'))"));
  const w=env.window,d=w.document;
  w.GM_xmlhttpRequest=opts=>opts.onload({status:200,response:new w.Blob(['image'],{type:'image/png'})});
  const article=d.createElement('article');article.className='content';
@@ -48,7 +48,11 @@ function open(html) {
   }
   if(embedImages) article.appendChild(embeds);
  }
- const html=w.api.buildExportHtml({article,title:'Testartikel',logo:'Spektrum',originalCss:'',embeddedFontCss:'',embedImages:true,withComments:true});
+ const title='Ein schöner Testartikel: Äpfel & Birnen';
+ const filename=w.api.makeFilename(title);
+ assert.equal(filename,'Ein_schoner_Testartikel_Apfel_Birnen_Autorenansicht.html');
+ const expectedCommentedFilename=filename.replace(/\.html$/,'_kommentiert.html');
+ const html=w.api.buildExportHtml({article,title,logo:'Spektrum',originalCss:'',embeddedFontCss:'',embedImages:true,withComments:true});
  const pdfOnlyHtml=w.api.buildExportHtml({article,title:'Testartikel',logo:'Spektrum',originalCss:'',embeddedFontCss:'',embedImages:true,withComments:false});
  env.window.close();env=open(html);
  let doc=()=>env.window.document;
@@ -121,6 +125,7 @@ function open(html) {
  env.window.confirm=()=>true;click('#sdw-review-cancel');
  for(let cycle=0;cycle<2;cycle++){
   click('#sdw-review-save');assert(captured);
+  assert.equal(capturedFilename,expectedCommentedFilename);
   const saved=await new Promise(resolve=>{const reader=new env.window.FileReader();reader.onload=()=>resolve(reader.result);reader.readAsText(captured)});
   env.window.close();env=open(saved);
   assert.equal(doc().querySelectorAll('.sdw-review-card').length,4);
